@@ -1,0 +1,72 @@
+name: Raspisanie
+options:
+  bundleIdPrefix: ru.raspisanie
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: ru
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  Raspisanie:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Расписание
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSSupportsLiveActivities: true
+        BGTaskSchedulerPermittedIdentifiers: [ru.raspisanie.app.refresh]
+        UIBackgroundModes: [fetch]
+        AppGroupID: group.ru.raspisanie.app
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.security.application-groups: [group.ru.raspisanie.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.raspisanie.app
+        PRODUCT_NAME: Raspisanie
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: RaspisanieWidget
+
+  RaspisanieWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Расписание
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        AppGroupID: group.ru.raspisanie.app
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.ru.raspisanie.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.raspisanie.app.widget
+        PRODUCT_NAME: RaspisanieWidget
