@@ -1,0 +1,56 @@
+name: Собрать приложение (IPA)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Версия Xcode
+        run: xcodebuild -version
+
+      - name: Установить инструменты
+        run: brew install xcodegen ldid
+
+      - name: Создать проект Xcode
+        run: xcodegen generate
+
+      - name: Собрать
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Raspisanie.xcodeproj \
+            -scheme Raspisanie \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Build/Products/Release-iphoneos/Raspisanie.app
+
+      - name: Ошибки сборки (если упало — пришли этот текст)
+        if: failure()
+        run: grep -E "error:" -A3 build.log | head -100 || true
+
+      - name: Упаковать IPA
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Raspisanie.app
+          ldid -SWidget/Widget.entitlements "$APP/PlugIns/RaspisanieWidget.appex/RaspisanieWidget"
+          ldid -SApp/App.entitlements "$APP/Raspisanie"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Raspisanie.ipa Payload
+          ls -lh Raspisanie.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Raspisanie-ipa
+          path: Raspisanie.ipa
+          retention-days: 30
